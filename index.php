@@ -45,7 +45,7 @@ class Layanan {
         } elseif ($layanan == "Gocar XL") {
             $this->harga = 6000;
         } else {
-            $this->harga = 2000; // Default tarif (misal untuk GoFood atau lainnya)
+            $this->harga = 2000; // Default tarif untuk GoFood atau lainnya
         }
 
         $this->namaLayanan = $layanan;
@@ -89,32 +89,40 @@ class Voucher {
 $hasil = null;
 $errorNoHp = null; 
 
+// Menyimpan nilai inputan agar form tidak reset saat disubmit
+$namaInput = "";
+$hpInput = "";
+$jarakInput = "";
+$layananDipilih = "";
+$voucherDipilih = "";
+$pembayaranDipilih = "";
+
 if (isset($_POST['hitung'])) {
 
-    $nama = $_POST['nama'];
-    $hp = $_POST['nohp'];
-    $jarak = (int)$_POST['jarak'];
+    $namaInput = $_POST['nama'];
+    $hpInput = $_POST['nohp'];
+    $jarakInput = (int)$_POST['jarak'];
     $layananDipilih = $_POST['layanan'];
     $voucherDipilih = $_POST['voucher'];
+    $pembayaranDipilih = $_POST['pembayaran'];
 
-    // Memeriksa nomor HP
-    if (strlen($hp) !== 10) {
+    // Memeriksa nomor HP (Harus tepat 10 digit sesuai logika awal Anda)
+    if (strlen($hpInput) !== 10) {
         $errorNoHp = "Nomor Handphone harus tepat 10 digit.";
     } else {
-        $pelanggan = new Pelanggan($nama, $hp);
+        $pelanggan = new Pelanggan($namaInput, $hpInput);
         $layanan = new Layanan($layananDipilih);
         $voucher = new Voucher($voucherDipilih);
 
-        $subtotal = $layanan->getHarga() * $jarak;
+        $subtotal = $layanan->getHarga() * $jarakInput;
         $diskon = $voucher->hitungDiskon($subtotal); 
         $total = $subtotal - $diskon;
 
         $pelanggan->tambahPoin($total);
-
         
         $hasil = [
             'nama' => $pelanggan->getNama(),
-            'noHp' => $hp, 
+            'noHp' => $hpInput, 
             'subtotal' => $subtotal,
             'diskon' => $diskon,
             'total' => $total,
@@ -137,47 +145,47 @@ if (isset($_POST['hitung'])) {
 <h1>Sistem Ojek Online</h1>
 
 <?php if ($errorNoHp): ?>
-    <p class="error-message" style="color: red; font-weight: bold;"><?= $errorNoHp ?></p>
+    <p class="error-message" style="color: red; font-weight: bold;"><?= htmlspecialchars($errorNoHp) ?></p>
 <?php endif; ?>
 
 <form method="POST">
 
     <label for="nama">Nama</label>
-    <input type="text" id="nama" name="nama" placeholder="Masukkan nama" required>
+    <input type="text" id="nama" name="nama" placeholder="Masukkan nama" value="<?= htmlspecialchars($namaInput) ?>" required>
     <br><br>
 
     <label for="nohp">No Handphone</label>
-    <input type="tel" id="nohp" name="nohp" pattern="[0-9]{10}"  placeholder="Contoh: 0812345678" required>
+    <input type="tel" id="nohp" name="nohp" pattern="[0-9]{10}" title="Harus 10 digit angka" placeholder="Contoh: 0812345678" value="<?= htmlspecialchars($hpInput) ?>" required>
     <br><br>
 
     <label for="jarak">Jarak (KM)</label>
-    <input type="number" id="jarak" name="jarak" min="1" placeholder="Masukkan jarak" required>
+    <input type="number" id="jarak" name="jarak" min="1" placeholder="Masukkan jarak" value="<?= htmlspecialchars($jarakInput) ?>" required>
     <br><br>
 
     <label for="layanan">Layanan</label>
     <select id="layanan" class="layanan" name="layanan">
-        <option value="Goride Reguler">Goride Reguler</option>
-        <option value="Goride Prioritas">Goride Prioritas</option>
-        <option value="Gocar">Gocar</option>
-        <option value="Gocar XL">Gocar XL</option>
-        <option value="GoFood">GoFood</option>
+        <option value="Goride Reguler" <?= $layananDipilih == "Goride Reguler" ? "selected" : "" ?>>Goride Reguler</option>
+        <option value="Goride Prioritas" <?= $layananDipilih == "Goride Prioritas" ? "selected" : "" ?>>Goride Prioritas</option>
+        <option value="Gocar" <?= $layananDipilih == "Gocar" ? "selected" : "" ?>>Gocar</option>
+        <option value="Gocar XL" <?= $layananDipilih == "Gocar XL" ? "selected" : "" ?>>Gocar XL</option>
+        <option value="GoFood" <?= $layananDipilih == "GoFood" ? "selected" : "" ?>>GoFood</option>
     </select>
     <br><br>
 
     <label for="voucher">Voucher</label>
     <select id="voucher" class="voucher" name="voucher">
-        <option value="">Tanpa Voucher</option>
-        <option value="HEMAT10">HEMAT(10) </option>
-        <option value="HEMAT20">HEMAT(20) </option>
-        <option value="HEMAT30">HEMAT(30) </option>
+        <option value="" <?= $voucherDipilih == "" ? "selected" : "" ?>>Tanpa Voucher</option>
+        <option value="HEMAT10" <?= $voucherDipilih == "HEMAT10" ? "selected" : "" ?>>HEMAT(10) </option>
+        <option value="HEMAT20" <?= $voucherDipilih == "HEMAT20" ? "selected" : "" ?>>HEMAT(20) </option>
+        <option value="HEMAT30" <?= $voucherDipilih == "HEMAT30" ? "selected" : "" ?>>HEMAT(30) </option>
     </select>
     <br><br>
 
     <label for="pembayaran">Metode Pembayaran</label>
     <select id="pembayaran" class="pembayaran" name="pembayaran">
-        <option value="E-Wallet">E-Wallet</option>
-        <option value="Transfer Bank">Transfer Bank</option>
-        <option value="Cash">Cash</option>
+        <option value="E-Wallet" <?= $pembayaranDipilih == "E-Wallet" ? "selected" : "" ?>>E-Wallet</option>
+        <option value="Transfer Bank" <?= $pembayaranDipilih == "Transfer Bank" ? "selected" : "" ?>>Transfer Bank</option>
+        <option value="Cash" <?= $pembayaranDipilih == "Cash" ? "selected" : "" ?>>Cash</option>
     </select>
     <br><br>
 
@@ -188,14 +196,14 @@ if (isset($_POST['hitung'])) {
 </form>
 
 <?php if ($hasil): ?>
-    
+    <hr>
     <h3>Hasil Transaksi</h3>
     <p>Nama : <?= htmlspecialchars($hasil['nama']) ?></p>
-    <p>No HP : <?= htmlspecialchars($hasil['    noHp']) ?></p> 
+    <p>No HP : <?= htmlspecialchars($hasil['noHp']) ?></p> 
     <p>Subtotal : Rp <?= number_format($hasil['subtotal'], 0, ',', '.') ?></p>
     <p>Diskon : Rp <?= number_format($hasil['diskon'], 0, ',', '.') ?></p>
     <p>Total : Rp <?= number_format($hasil['total'], 0, ',', '.') ?></p>
-    <p>Poin : <?= htmlspecialchars($hasil['point']) ?></p>
+    <p>Poin : <?= htmlspecialchars($hasil['point']) ?> Poin</p>
 <?php endif; ?>
 
 </body>
